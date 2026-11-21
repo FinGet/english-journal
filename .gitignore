@@ -11,6 +11,7 @@ out
 # Without them each episode shows a setup card (src/kit/EpisodeData.tsx) explaining how to make your own.
 public/*
 !public/sfx/
+!public/music/
 # Episodes (code, director plans, translations) are personal too; only the READMEs are shared.
 episodes/*
 !episodes/README.md

@@ -27,7 +27,11 @@ export const RemotionRoot: React.FC = () => {
           id={e.id}
           component={e.component}
           defaultProps={{ dir: e.dir, data: null } satisfies EpisodeProps}
-          calculateMetadata={loadEpisode}
+          calculateMetadata={async (o) => {
+            const m = await loadEpisode(o);
+            // footage present → add the frames inserted by picture-led holds
+            return m.props?.data ? { ...m, durationInFrames: (m.durationInFrames ?? 0) + (e.extraFrames ?? 0) } : m;
+          }}
           durationInFrames={150}
           fps={30}
           width={1080}

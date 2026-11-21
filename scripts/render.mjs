@@ -9,9 +9,10 @@
 // Browser: uses REMOTION_BROWSER if set, else the installed Google Chrome (Remotion's bundled
 // headless shell crashes on this macOS: "icu_util Check failed"), else Remotion's default.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { ensurePaced, findEpisode } from "./pace-cut.mjs";
 
 const RES = {
   "1080p": { scale: 1, suffix: "-1080p" },
@@ -35,22 +36,15 @@ if (!res) throw new Error(`--res 只支持 1080p、2k、4k。\n${usage}`);
 
 // 1. Find the episode's composition id from src/episodes/*/Episode.tsx (`id: "...", dir: "epNN"`).
 const dir = /^\d+$/.test(positionals[0]) ? `ep${positionals[0].padStart(2, "0")}` : positionals[0];
-let id = null;
-let hasCover = false;
-for (const slug of existsSync("src/episodes") ? readdirSync("src/episodes") : []) {
-  const file = join("src/episodes", slug, "Episode.tsx");
-  if (!existsSync(file)) continue;
-  const src = readFileSync(file, "utf8");
-  const m = src.match(/export const episode[^=]*=\s*\{[^}]*id:\s*"([^"]+)"[^}]*dir:\s*"([^"]+)"[^}]*\}/s);
-  if (m && m[2] === dir) {
-    id = m[1];
-    hasCover = /cover:\s*\w+/.test(m[0]);
-  }
-}
-if (!id) throw new Error(`没找到 dir 为 "${dir}" 的期数（src/episodes/*/Episode.tsx 里的 episode.dir）`);
+const ep = findEpisode(dir);
+if (!ep) throw new Error(`没找到 dir 为 "${dir}" 的期数（src/episodes/*/Episode.tsx 里的 episode.dir）`);
+const { id, hasCover } = ep;
 for (const f of ["cut.mp4", "timeline.json"]) {
   if (!existsSync(join("public", dir, f))) throw new Error(`缺少 public/${dir}/${f}，先按 README 准备素材`);
 }
+
+// Picture-led pacing: rebuild public/<ep>/cut-paced.mp4 if cut.mp4 or pacing.ts changed.
+ensurePaced(dir);
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const browser = process.env.REMOTION_BROWSER || (existsSync(CHROME) ? CHROME : null);

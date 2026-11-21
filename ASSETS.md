@@ -47,6 +47,14 @@
 
 Kenney 素材经 soundcn 仓库（github.com/kapishdima/soundcn）获取；该仓库的 `wow` 目录是暴雪素材，**不能用**。
 
+## 3.5.1 背景音乐（`public/music/`，48k MP3）
+
+| 文件 | 来源 | 授权 | 适合 |
+|---|---|---|---|
+| `lofi-hip-hop.mp3` | OpenGameArt · "Lofi Hip Hop"（opengameart.org/content/lofi-hip-hop），150 秒，前 15 秒是安静的前奏，结尾自然淡出 | CC0 | 编程、AI、方法类，口播底下不抢声 |
+
+更多 CC0 候选（OpenGameArt 搜 lofi，按 CC0 过滤）：Chill Lofi Inspired（125 秒）、HoliznaCC0 的 Happy Lo-fi / Chill Beats 合集。FreePD 已于 2026 年停止服务。
+
 ## 3.6 积木
 
 换数据就能复用的画面组件在 `src/kit/blocks/`，目录和用法见 [src/kit/blocks/README.md](src/kit/blocks/README.md)。

@@ -20,6 +20,8 @@ export type EpisodeEntry = {
   component: React.FC<EpisodeProps>;
   /** Optional 3:4 cover built on src/kit/Cover.tsx; registered as the still `<id>-Cover`. */
   cover?: React.FC;
+  /** Frames added by picture-led holds (src/kit/Retime.tsx); added to the footage length. */
+  extraFrames?: number;
 };
 
 const FALLBACK_FRAMES = 150;
