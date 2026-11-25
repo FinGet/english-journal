@@ -14,6 +14,7 @@
     "render:1080p": "node scripts/render.mjs --res 1080p",
     "render:4k": "node scripts/render.mjs --res 4k",
     "pace": "node scripts/pace-cut.mjs",
+    "prep": "node scripts/prep.mjs",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc --noEmit"
   },

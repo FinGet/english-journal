@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { ensurePaced, findEpisode } from "./pace-cut.mjs";
+import { ensurePrepped } from "./prep.mjs";
 
 const RES = {
   "1080p": { scale: 1, suffix: "-1080p" },
@@ -45,6 +46,8 @@ for (const f of ["cut.mp4", "timeline.json"]) {
 
 // Picture-led pacing: rebuild public/<ep>/cut-paced.mp4 if cut.mp4 or pacing.ts changed.
 ensurePaced(dir);
+// 4.0: grade the footage and cut out the host when the episode uses them (cut-graded.mp4 / person.webm).
+ensurePrepped(dir);
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const browser = process.env.REMOTION_BROWSER || (existsSync(CHROME) ? CHROME : null);

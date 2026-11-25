@@ -9,6 +9,37 @@
 - 积木自带系列手感和配色。本期色板通过 `colors` / `accent` 之类的参数传入，不要改积木内部。
 - 某一期做出了新的、可复用的组件，就抽到这里，在本页登记，并加进 `Gallery.tsx`。
 
+## 贴纸（4.0 默认的点缀样式）
+
+模切贴纸：沿内容轮廓的一圈白边 + 投影 + 倾斜 + "啪"地贴上去（先大一点再回弹）。白边是一个 SVG 滤镜，任何透明背景的内容都能套。示例：Studio `BlocksGallery` 前两段；完整用法见 `E03-FirstStep`。
+
+| 积木 | 文件 | 用途 | 关键参数 |
+|---|---|---|---|
+| `Sticker` | `sticker/Sticker.tsx` | 贴纸外壳：白边、投影、倾斜、贴上和撕下的动画。`x`、`y` 是贴纸中心。**本身就是圆角白卡片的大贴纸（记录卡、仪表、面板）传 `cut={false}`**：改用普通白边和投影，不走 SVG 滤镜，否则内容一动每帧都要重算滤镜，Studio 预览会卡到崩溃 | `at`、`until`、`x`、`y`、`rotate`、`border`、`scale`、`cut`、`radius` |
+| `StickerPill` | `sticker/StickerParts.tsx` | 标签贴纸：彩色圆角底 + 文字，可带图标、可划掉 | `text`、`size`、`bg`、`color`、`icon`、`strike` |
+| `StickerWord` | 同上 | 文字贴纸：白边沿着字形走 | `text`、`size`、`color`、`stroke` |
+| `StickerCard` | 同上 | 卡片贴纸：截图、小界面、进度条，粗白边圆角 | `w`、`h`、`children` |
+| `StickerIcon` | 同上 | 12 个图标：check、cross、question、bang、heart、bulb、star、arrow、flag、subway、bike、fire | `name`、`size` |
+| `StickerMushi` | 同上 | 卡通形象贴纸，沿轮廓切；可挥手 | `expression`、`pose`、`width` |
+
+贴纸放在下巴以下（胸口、肩膀）和画面两侧、头顶上方，不贴在脸上。颜色用系列色加两个贴纸用色：`STICKER.blue`、`STICKER.green`。
+
+## 综艺点缀（4.0 · 真人是主角）
+
+叠在全屏真人画面上，用来放大人，而不是替人说话（SERIES.md 4.0 工具箱）。放在头顶上方的空白区，**不进入眼睛到下巴之间**。示例：Studio `BlocksGallery` 前两段；完整用法见 `E05-Human-v4`。
+
+| 积木 | 文件 | 用途 | 关键参数 |
+|---|---|---|---|
+| `Flower` | `variety/Flower.tsx` | 花字：关键词、数字、态度。四种样式：`mark` 荧光笔重点、`ink` 综艺白字黑边、`red` 红笔吐槽（带抖动）、`stamp` 印章（砸下来） | `at`、`until`、`text`、`sub`、`x`、`y`、`size`、`style`、`rotate`、`align` |
+| `InnerVoice` | `variety/InnerVoice.tsx` | 心声字："内心OS"气泡，手写体逐字打出，小圆点指向头部 | `at`、`until`、`text`、`x`、`y`、`tail` |
+| `InsertCard` | `variety/InsertCard.tsx` | 角标插入卡：白边卡片从一侧弹入，顶部荧光黄标签；内容放 `children` | `at`、`until`、`x`、`y`、`w`、`h`、`label`、`from`、`rotate` |
+| `MushiReaction` | `variety/MushiReaction.tsx` | 卡通 Mushi 圆形徽章弹出，带放射线，表达惊讶、担心、开心 | `at`、`until`、`expression`、`x`、`y`、`size` |
+| `WipeBar` | `variety/WipeBar.tsx` | 换话题的横扫字条：倾斜黑色字条扫过画面，中间放慢让标题可读 | `at`、`text`、`sub`、`dur`、`y` |
+| `BigFlower` | `variety/BigFlower.tsx` | 大花字：巨大的关键词放在人身后，头挡住一部分。放进 `HostFrame` 的 `between`，同时给 `personSrc`（`npm run prep` 生成的人像） | `at`、`until`、`text`、`y`、`size`、`style`（yellow / white / red）、`rotate` |
+| `FreezeFlash` | `variety/WipeBar.tsx` | 定格标记：闪白加暗角。**4.0 不用**（定格像硬加上去的），只留给 3.0 | `at`、`len` |
+
+大花字需要人像：`npm run prep -- <ep>` 会生成调色后的 `cut-graded.mp4` 和只有人的透明视频 `person.webm`。
+
 ## 设备与界面
 
 | 积木 | 文件 | 用途 | 关键参数 |

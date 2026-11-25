@@ -58,6 +58,13 @@ type Props = {
   zoom?: number;
   filter?: string;
   muted?: boolean;
+  /**
+   * Big 花字 *behind* the host (SERIES.md 4.0): `between` is drawn over the footage and under
+   * `personSrc` — the same footage with only the host kept (VP9 with alpha, `npm run prep`). Coordinates
+   * of `between` are the frame's own (the full canvas when the host is full screen).
+   */
+  between?: React.ReactNode;
+  personSrc?: string;
 };
 
 export const HostFrame: React.FC<Props> = ({
@@ -69,6 +76,8 @@ export const HostFrame: React.FC<Props> = ({
   zoom = 1,
   filter,
   muted = true,
+  between,
+  personSrc,
 }) => {
   const f = useCurrentFrame();
   const r = resolveHost(keys, f);
@@ -103,6 +112,17 @@ export const HostFrame: React.FC<Props> = ({
         pauseWhenBuffering
         style={{ position: "absolute", left, top, width: vw, height: vh, maxWidth: "none", filter }}
       />
+      {between}
+      {personSrc ? (
+        <OffthreadVideo
+          src={personSrc}
+          muted
+          transparent
+          trimBefore={trimBefore}
+          pauseWhenBuffering
+          style={{ position: "absolute", left, top, width: vw, height: vh, maxWidth: "none", filter }}
+        />
+      ) : null}
       {/* inner edge light, like a print under a warm lamp */}
       {framed > 0 ? (
         <div

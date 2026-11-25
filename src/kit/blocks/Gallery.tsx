@@ -12,6 +12,14 @@ import { ShareBars } from "./data/ShareBars";
 import { TerminalPanel } from "./data/TerminalPanel";
 import { Wave } from "./data/Wave";
 import { Phone } from "./Phone";
+import { Flower } from "./variety/Flower";
+import { InnerVoice } from "./variety/InnerVoice";
+import { InsertCard } from "./variety/InsertCard";
+import { MushiReaction } from "./variety/MushiReaction";
+import { FreezeFlash, WipeBar } from "./variety/WipeBar";
+import { Mushi } from "../character/Mushi";
+import { Sticker } from "./sticker/Sticker";
+import { StickerCard, StickerIcon, StickerMushi, StickerPill, StickerWord, type IconName } from "./sticker/StickerParts";
 import { CommentBox } from "./social/CommentBox";
 import { FloatingChips } from "./social/FloatingChips";
 import { NotificationStack } from "./social/NotificationStack";
@@ -22,7 +30,7 @@ import { Nebula, StarLayer } from "./space/Starfield";
 
 /** Visual catalogue of src/kit/blocks with neutral sample data. One block per ~4s. */
 const SCENE = 120;
-export const GALLERY_FRAMES = SCENE * 9;
+export const GALLERY_FRAMES = SCENE * 13;
 
 const Label: React.FC<{ name: string; note: string; dark?: boolean }> = ({ name, note, dark }) => (
   <div style={{ position: "absolute", left: 100, bottom: 290 }}>
@@ -203,9 +211,104 @@ const ScenicDemo: React.FC = () => {
   );
 };
 
+/** A warm "talking-head" backdrop with the cartoon host standing in for real footage. */
+const HostStandIn: React.FC = () => (
+  <>
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse 90% 70% at 40% 30%, #F4E6D2, #D9C3A6)" }} />
+    <div style={{ position: "absolute", left: 140, top: 560 }}>
+      <Mushi expression="smile" talking width={800} />
+    </div>
+  </>
+);
+
+const VarietyTextDemo: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill>
+      <HostStandIn />
+      <Flower f={f} at={6} until={110} text="独一无二" sub="unique and real" x={110} y={250} style="mark" />
+      <Flower f={f} at={26} until={110} text="说了等于没说" x={560} y={430} size={64} style="red" rotate={5} />
+      <Flower f={f} at={46} until={110} text="真实" x={170} y={470} size={80} style="stamp" rotate={-6} />
+      <Flower f={f} at={60} until={110} text="AI vs 人" x={640} y={250} size={76} style="ink" rotate={3} />
+      <InnerVoice f={f} at={74} until={115} text="又是标准答案？" x={560} y={620} tail="left" />
+      <Label name="Flower · InnerVoice" note="花字四种样式（重点 / 综艺白字 / 红笔吐槽 / 印章）与心声字" />
+    </AbsoluteFill>
+  );
+};
+
+const VarietyInsertDemo: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill>
+      <HostStandIn />
+      <InsertCard f={f} at={6} until={70} x={560} y={220} w={400} h={300} label="标准答案" from="right">
+        <div style={{ padding: 26, fontFamily: FONT.ui, fontSize: 26, lineHeight: 1.5, color: INK.ink }}>
+          <div style={{ fontWeight: 800, marginBottom: 10 }}>AI · Answer</div>
+          <div style={{ color: "#6B665D" }}>Here are 5 tips to find meaning in life: 1. Set goals 2. Stay positive 3. …</div>
+        </div>
+      </InsertCard>
+      <MushiReaction f={f} at={30} until={100} expression="surprised" x={110} y={260} />
+      <FreezeFlash f={f} at={72} len={24} />
+      <WipeBar f={f} at={86} text="所以，我们该怎么办？" sub="WHAT SHOULD WE DO" />
+      <Label name="InsertCard · MushiReaction · WipeBar · FreezeFlash" note="角标插入卡、卡通反应、换话题横扫字条、定格闪白" />
+    </AbsoluteFill>
+  );
+};
+
+const StickerTextDemo: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill>
+      <HostStandIn />
+      <Sticker f={f} at={4} x={330} y={300} rotate={-7}>
+        <StickerPill text="Never ready enough" sub="永远不会准备好" size={58} />
+      </Sticker>
+      <Sticker f={f} at={18} x={760} y={420} rotate={6}>
+        <StickerWord text="Just go!" sub="想做就去做" size={96} color="#E5482D" />
+      </Sticker>
+      <Sticker f={f} at={32} x={300} y={520} rotate={4}>
+        <StickerPill text="Failure" sub="失败" size={52} bg="#161616" color="#FFFDF8" strike />
+      </Sticker>
+      <Sticker f={f} at={44} x={560} y={560} rotate={-3}>
+        <StickerPill text="Feedback" sub="反馈" size={52} bg="#2FB36B" color="#FFFDF8" icon={<StickerIcon name="check" size={56} />} />
+      </Sticker>
+      <Sticker f={f} at={56} x={860} y={250} rotate={10} border={9}>
+        <StickerMushi expression="surprised" width={230} />
+      </Sticker>
+      <Label name="Sticker · StickerPill · StickerWord · StickerMushi" note="贴纸：沿轮廓的白边 + 投影 + 倾斜 + 啪地贴上；文字、标签、删除线、卡通" />
+    </AbsoluteFill>
+  );
+};
+
+const ICONS: IconName[] = ["check", "cross", "question", "bang", "heart", "bulb", "star", "arrow", "flag", "subway", "bike", "fire"];
+const StickerIconDemo: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
+    <AbsoluteFill>
+      <HostStandIn />
+      {ICONS.map((n, i) => (
+        <Sticker key={n} f={f} at={4 + i * 4} x={170 + (i % 4) * 245} y={250 + Math.floor(i / 4) * 190} rotate={((i * 37) % 17) - 8}>
+          <StickerIcon name={n} size={130} />
+        </Sticker>
+      ))}
+      <Sticker f={f} at={60} x={540} y={860} rotate={-3}>
+        <StickerCard w={560} h={170}>
+          <div style={{ padding: "18px 24px", fontFamily: FONT.zh }}>
+            <div style={{ fontSize: 30, fontWeight: 800, color: INK.ink }}>准备进度</div>
+            <div style={{ marginTop: 14, height: 34, borderRadius: 17, background: "#EEE8DE", overflow: "hidden" }}>
+              <div style={{ width: `${Math.min(99, f)}%`, height: "100%", background: INK.highlighter }} />
+            </div>
+          </div>
+        </StickerCard>
+      </Sticker>
+      <Label name="StickerIcon · StickerCard" note="12 个图标贴纸（对勾 / 叉 / 问号 / 感叹 / 爱心 / 灯泡 / 星 / 箭头 / 旗 / 地铁 / 单车 / 火）与卡片贴纸" />
+    </AbsoluteFill>
+  );
+};
+
 export const BlocksGallery: React.FC = () => (
   <Series>
-    {[ChatDemo, SheetDemo, SocialDemo, DataDemo, RankedDemo, CommentDemo, TerminalDemo, SpaceDemo, ScenicDemo].map((C, i) => (
+    {[StickerTextDemo, StickerIconDemo, VarietyTextDemo, VarietyInsertDemo, ChatDemo, SheetDemo, SocialDemo, DataDemo, RankedDemo, CommentDemo, TerminalDemo, SpaceDemo, ScenicDemo].map((C, i) => (
       <Series.Sequence key={i} durationInFrames={SCENE} name={C.name}>
         <C />
       </Series.Sequence>

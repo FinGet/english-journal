@@ -41,12 +41,14 @@ export const retime = (holds: Hold[]) => {
   /** 0 → 1 → 0 across hold `i` (eased edges of `fade` frames). */
   const hold = (f: number, i: number, fade = 10) => {
     const w = windows[i];
-    return interpolate(f, [w.from, w.from + fade, w.to - fade, w.to], [0, 1, 1, 0], {
+    // short holds (freeze frames) can be shorter than two fades: keep the input range strictly increasing
+    const e = Math.max(0.5, Math.min(fade, (w.to - w.from) / 2 - 0.5));
+    return interpolate(f, [w.from, w.from + e, w.to - e, w.to], [0, 1, 1, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
     });
   };
-  /** 1 while any hold is on screen: use it to hide the host. */
+  /** 1 while any hold is on screen (3.0: hide the host; 4.0: lift the music, mark the freeze). */
   const silent = (f: number, fade = 8) => Math.max(0, ...windows.map((_, i) => hold(f, i, fade)));
   /** Linear 0→1 progress through hold `i`. */
   const progress = (f: number, i: number) =>

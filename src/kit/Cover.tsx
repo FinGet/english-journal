@@ -19,9 +19,48 @@ export type CoverProps = {
   presenter: { src: string; x: number; y: number; width: number };
   /** One element from the episode's world. */
   world?: React.ReactNode;
-  /** Small line under the topic, e.g. the method in one line. Optional. */
+  /** Small line under the topic: the Chinese subtitle when the topic is English. Optional. */
   sub?: React.ReactNode;
+  /** "en": the topic is the host's English line (serif), `sub` is its Chinese subtitle. Default "zh". */
+  lang?: "en" | "zh";
 };
+
+/** Mic glyph for the practice badge. */
+const Mic: React.FC<{ size: number; color: string }> = ({ size, color }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round">
+    <rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill={color} />
+    <path d="M5 11a7 7 0 0 0 14 0" />
+    <path d="M12 18v3.5M8.5 21.5h7" />
+  </svg>
+);
+
+/**
+ * "Speaking practice" badge: the journal is the host practising spoken English, and the cover says so.
+ * Place it with `style` (absolute position, rotation).
+ */
+export const PracticeBadge: React.FC<{ style?: React.CSSProperties }> = ({ style }) => (
+  <div
+    style={{
+      position: "absolute",
+      display: "flex",
+      alignItems: "center",
+      gap: 18,
+      padding: "16px 30px 16px 18px",
+      borderRadius: 999,
+      background: INK.ink,
+      boxShadow: `0 0 0 7px ${INK.white}, ${shadow(1)}`,
+      ...style,
+    }}
+  >
+    <div style={{ width: 64, height: 64, borderRadius: 999, background: INK.highlighter, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <Mic size={38} color={INK.ink} />
+    </div>
+    <div>
+      <div style={{ fontFamily: FONT.ui, fontWeight: 900, fontSize: 36, color: INK.white, letterSpacing: -0.3, lineHeight: 1.05 }}>Speaking practice</div>
+      <div style={{ fontFamily: FONT.zh, fontWeight: 700, fontSize: 25, color: INK.highlighter, marginTop: 4 }}>口语练习 · 用英语说观点</div>
+    </div>
+  </div>
+);
 
 /** Highlighter stroke behind the key phrase of the topic. */
 export const Mark: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -92,7 +131,7 @@ const outline = (px: number, color: string) =>
     })
     .join(" ");
 
-export const Cover: React.FC<CoverProps> = ({ entry, topic, presenter, world, sub }) => (
+export const Cover: React.FC<CoverProps> = ({ entry, topic, presenter, world, sub, lang = "zh" }) => (
   <AbsoluteFill style={{ width: COVER.w, height: COVER.h, overflow: "hidden" }}>
     <Paper />
     {world}
@@ -107,13 +146,23 @@ export const Cover: React.FC<CoverProps> = ({ entry, topic, presenter, world, su
       }}
     />
     <SeriesTag entry={entry} />
-    <div style={{ position: "absolute", left: 70, top: 196, width: COVER.w - 140, fontFamily: FONT.zh, color: INK.ink }}>
-      {topic.map((line, i) => (
-        <div key={i} style={{ fontSize: i === 0 ? 150 : 104, fontWeight: 900, lineHeight: 1.18, letterSpacing: -2 }}>
-          {line}
-        </div>
-      ))}
-      {sub ? <div style={{ marginTop: 18, fontFamily: FONT.ui, fontSize: 30, color: INK.muted, fontWeight: 500 }}>{sub}</div> : null}
+    <div style={{ position: "absolute", left: 70, top: 196, width: COVER.w - 140, fontFamily: lang === "en" ? FONT.serif : FONT.zh, color: INK.ink }}>
+      {topic.map((line, i) =>
+        lang === "en" ? (
+          <div key={i} style={{ fontSize: i === 0 ? 132 : 112, fontWeight: 800, lineHeight: 1.04, letterSpacing: -3 }}>
+            {line}
+          </div>
+        ) : (
+          <div key={i} style={{ fontSize: i === 0 ? 150 : 104, fontWeight: 900, lineHeight: 1.18, letterSpacing: -2 }}>
+            {line}
+          </div>
+        ),
+      )}
+      {sub ? (
+        <div style={lang === "en"
+          ? { marginTop: 22, fontFamily: FONT.zh, fontSize: 44, color: "#4A463F", fontWeight: 700 }
+          : { marginTop: 18, fontFamily: FONT.ui, fontSize: 30, color: INK.muted, fontWeight: 500 }}>{sub}</div>
+      ) : null}
     </div>
   </AbsoluteFill>
 );
