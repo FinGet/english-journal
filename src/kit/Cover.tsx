@@ -19,6 +19,9 @@ export type CoverProps = {
   presenter: { src: string; x: number; y: number; width: number };
   /** One element from the episode's world. */
   world?: React.ReactNode;
+  /** Stickers laid on top of the presenter, e.g. to hide the straight edge where a close-up's shoulder
+   * meets the frame. Keep them off the face. */
+  front?: React.ReactNode;
   /** Small line under the topic: the Chinese subtitle when the topic is English. Optional. */
   sub?: React.ReactNode;
   /** "en": the topic is the host's English line (serif), `sub` is its Chinese subtitle. Default "zh". */
@@ -57,7 +60,7 @@ export const PracticeBadge: React.FC<{ style?: React.CSSProperties }> = ({ style
     </div>
     <div>
       <div style={{ fontFamily: FONT.ui, fontWeight: 900, fontSize: 36, color: INK.white, letterSpacing: -0.3, lineHeight: 1.05 }}>Speaking practice</div>
-      <div style={{ fontFamily: FONT.zh, fontWeight: 700, fontSize: 25, color: INK.highlighter, marginTop: 4 }}>口语练习 · 用英语说观点</div>
+      <div style={{ fontFamily: FONT.zh, fontWeight: 700, fontSize: 25, color: INK.highlighter, marginTop: 4 }}>口语练习</div>
     </div>
   </div>
 );
@@ -131,7 +134,7 @@ const outline = (px: number, color: string) =>
     })
     .join(" ");
 
-export const Cover: React.FC<CoverProps> = ({ entry, topic, presenter, world, sub, lang = "zh" }) => (
+export const Cover: React.FC<CoverProps> = ({ entry, topic, presenter, world, front, sub, lang = "zh" }) => (
   <AbsoluteFill style={{ width: COVER.w, height: COVER.h, overflow: "hidden" }}>
     <Paper />
     {world}
@@ -143,8 +146,10 @@ export const Cover: React.FC<CoverProps> = ({ entry, topic, presenter, world, su
         top: presenter.y,
         width: presenter.width,
         filter: `${outline(7, INK.white)} drop-shadow(0 18px 30px rgba(70,45,20,0.28))`,
+        translate: "-24px 133px"
       }}
     />
+    {front}
     <SeriesTag entry={entry} />
     <div style={{ position: "absolute", left: 70, top: 196, width: COVER.w - 140, fontFamily: lang === "en" ? FONT.serif : FONT.zh, color: INK.ink }}>
       {topic.map((line, i) =>

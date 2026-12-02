@@ -1,10 +1,11 @@
 // Auto-trim long pauses from a talking-head clip and remap captions to the new timeline.
-// Usage: node scripts/build-edit.mjs public/test/source.mp4 public/test/subtitle.json public/test/cut.mp4 public/test/timeline.json
+// Usage: node scripts/build-edit.mjs public/test/source.mp4 public/test/subtitle.json public/test/cut.mp4 public/test/timeline.json [cuts.json]
+// cuts.json (optional): [[fromSec, toSec], ...] source ranges to remove by hand, e.g. a stumbled word.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-const [srcVideo, srcSubs, outVideo, outJson] = process.argv.slice(2);
+const [srcVideo, srcSubs, outVideo, outJson, cutsPath] = process.argv.slice(2);
 if (!outJson) {
   console.error("usage: build-edit.mjs <video> <subtitle.json> <out.mp4> <out.json>");
   process.exit(1);
@@ -57,14 +58,57 @@ const loudest = (fromFrame, toFrame) => {
   for (let i = a; i + win <= z; i += win / 4) best = Math.max(best, rmsDb(i, i + win));
   return best;
 };
+// Word timings often drift a few hundred ms, so a loud stretch touching either end of a pause is the
+// neighbouring word itself: stretch that island over it and still cut the quiet middle. Only speech in
+// the middle of the pause (a word the ASR missed) keeps the whole pause.
+const loudAt = (f) => loudest(f, f + 3) > SPEECH_DB; // ≈100 ms window starting at frame f
+const BRIDGE = 3; // quiet frames allowed inside one loud run
 for (let i = islands.length - 1; i > 0; i--) {
   const a = islands[i - 1].to + PAD_OUT;
   const b = islands[i].from - PAD_IN;
   if (b - a <= 0 || loudest(a, b) <= SPEECH_DB) continue;
+  const lo = islands[i - 1].to;
+  const hi = islands[i].from;
+  let head = lo; // end of the loud run growing out of the previous word
+  for (let f = lo, quiet = 0; f < hi && quiet <= BRIDGE; f++) {
+    if (loudAt(f)) { head = f + 3; quiet = 0; } else quiet++;
+  }
+  let tail = hi; // start of the loud run leading into the next word
+  for (let f = hi - 3, quiet = 0; f >= lo && quiet <= BRIDGE; f--) {
+    if (loudAt(f)) { tail = f; quiet = 0; } else quiet++;
+  }
+  const middleQuiet = tail - head > PAD_OUT + PAD_IN && loudest(head + PAD_OUT, tail - PAD_IN) <= SPEECH_DB;
+  if (middleQuiet) {
+    islands[i - 1].to = Math.max(islands[i - 1].to, head);
+    islands[i].from = Math.min(islands[i].from, tail);
+    console.log(`trim ${(head / FPS).toFixed(2)}s–${(tail / FPS).toFixed(2)}s: word timings were off, cutting only the quiet middle`);
+    continue;
+  }
   console.warn(`keeping ${(a / FPS).toFixed(2)}s–${(b / FPS).toFixed(2)}s: speech found where the word timings have a pause`);
   islands[i - 1].to = islands[i].to;
   islands.splice(i, 1);
 }
+
+// 1c. Hand cuts: split islands around them; padding below never reaches back into a cut
+const CUTS = (cutsPath ? JSON.parse(readFileSync(cutsPath, "utf8")) : []).map(([a, b]) => ({ from: a * FPS, to: b * FPS }));
+for (const c of CUTS) {
+  for (let i = islands.length - 1; i >= 0; i--) {
+    const s = islands[i];
+    if (s.to <= c.from || s.from >= c.to) continue;
+    const parts = [];
+    if (s.from < c.from) parts.push({ from: s.from, to: c.from });
+    if (s.to > c.to) parts.push({ from: c.to, to: s.to });
+    islands.splice(i, 1, ...parts);
+    console.log(`hand cut ${(c.from / FPS).toFixed(2)}s–${(c.to / FPS).toFixed(2)}s`);
+  }
+}
+const clampToCuts = (from, to) => {
+  for (const c of CUTS) {
+    if (to > c.from && from < c.from) to = Math.min(to, Math.floor(c.from));
+    if (from < c.to && to > c.to) from = Math.max(from, Math.ceil(c.to));
+  }
+  return [from, to];
+};
 
 // 2. Pad and clamp so neighbours never overlap
 const segs = islands.map((s, i) => {
@@ -72,7 +116,8 @@ const segs = islands.map((s, i) => {
   const nextStart = i < islands.length - 1 ? islands[i + 1].from : totalFrames;
   const from = Math.max(0, s.from - PAD_IN, i === 0 ? 0 : Math.ceil((prevEnd + s.from) / 2));
   const to = Math.min(totalFrames, s.to + PAD_OUT, i === islands.length - 1 ? totalFrames : Math.floor((s.to + nextStart) / 2));
-  return { srcFrom: from, srcTo: Math.max(to, from + 1) };
+  const [cf, ct] = clampToCuts(from, to);
+  return { srcFrom: cf, srcTo: Math.max(ct, cf + 1) };
 });
 // Keep a short tail after the last word for the outro
 segs[segs.length - 1].srcTo = Math.min(totalFrames, islands[islands.length - 1].to + 20);

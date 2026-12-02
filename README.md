@@ -7,7 +7,7 @@ npm run process-video -- "path/to/recording.mp4" output/ep01
 ```
 
 1. 用 ffprobe 读取视频和音频轨信息，写入 `video.json`。
-2. 取第一条视频轨和第一条音轨，只对音频做 DeepFilterNet 降噪。脚本生成 `video.denoised.mp4`，校验画面数据及成片时长，保留原片和原时间轴。默认 6 dB，室外底噪较重时可用 `--denoise-db 12`。
+2. 取第一条视频轨和第一条音轨，只对音频做 DeepFilterNet 降噪，再把人声统一到 −18 LUFS（切掉 80 Hz 以下的低频嗡声、轻压缩，两遍线性 loudnorm，不会把字间底噪抽上来）。不管有没有麦克风，每期人声都在同一水平，背景音乐的比例也就固定了。脚本生成 `video.denoised.mp4`，校验画面数据及成片时长，保留原片和原时间轴。默认降噪 6 dB；室外或没用麦克风、底噪较重时用 `--denoise-db 12`。
 3. 对降噪副本本地转写，输出含词级时间戳的 `whisper.json`、纯文字 `transcript.en.txt`、供翻译的 `captions.en.json` 和英文 `subtitles.en.srt`。
 4. 以英文每条字幕的编号和时间戳生成简体中文 `subtitles/subtitles.zh.srt` 及英上中下的 `subtitles/subtitles.en-zh.srt`。
 
@@ -61,6 +61,7 @@ npm run render:4k -- ep12        # 2160×3840 → output/ep12/video-4k.mp4
 npm run process-video -- public/<ep>/recording.mp4 output/<ep>          # 降噪、转写、双语字幕
 node scripts/make-subtitle.mjs output/<ep> public/<ep>/subtitle.json      # 字幕 → 帧时间轴
 node scripts/build-edit.mjs output/<ep>/video.denoised.mp4 public/<ep>/subtitle.json public/<ep>/cut.mp4 public/<ep>/timeline.json   # 去停顿
+# 有卡顿、口误要剪掉时：把源视频秒数写进 cuts.json，格式 [[起, 止], …]，作为第 5 个参数传入；cues.mjs 里同时删掉对应的词
 ```
 
 然后按 [SERIES.md](SERIES.md) 写导演方案，在 `src/episodes/` 下做本期世界，并在 `src/Root.tsx` 注册合成（`calculateMetadata={loadEpisode}`，`defaultProps={{ dir: "<ep>", data: null }}`）。

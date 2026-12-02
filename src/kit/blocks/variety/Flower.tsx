@@ -41,6 +41,8 @@ export const Flower: React.FC<{
   const shake = style === "red" ? Math.sin(k * 2.2) * interpolate(k, [0, 12], [5, 0], clamp) : 0;
   const swipe = interpolate(k, [3, 11], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
 
+  // Chinese gloss: readable on a phone even under a small English line (floor 36 px)
+  const subSize = Math.max(36, size * 0.34);
   const outline = (c: string, w: number) => ({ WebkitTextStroke: `${w}px ${c}`, paintOrder: "stroke fill" as const });
   const word: React.CSSProperties = {
     fontFamily: FONT.zh,
@@ -99,7 +101,7 @@ export const Flower: React.FC<{
     >
       {body}
       {sub ? (
-        <div style={{ marginTop: size * 0.12, fontFamily: FONT.ui, fontWeight: 700, fontSize: size * 0.3, color: INK.ink, ...outline(INK.white, size * 0.06), opacity: swipe }}>{sub}</div>
+        <div style={{ marginTop: size * 0.12, fontFamily: FONT.ui, fontWeight: 700, fontSize: subSize, color: INK.ink, ...outline(INK.white, subSize * 0.2), opacity: swipe }}>{sub}</div>
       ) : null}
     </div>
   );

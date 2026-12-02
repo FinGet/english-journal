@@ -52,6 +52,8 @@ Kenney 素材经 soundcn 仓库（github.com/kapishdima/soundcn）获取；该�
 | 文件 | 来源 | 授权 | 适合 |
 |---|---|---|---|
 | `lofi-hip-hop.mp3` | OpenGameArt · "Lofi Hip Hop"（opengameart.org/content/lofi-hip-hop），150 秒，前 15 秒是安静的前奏，结尾自然淡出 | CC0 | 编程、AI、方法类，口播底下不抢声 |
+| `determined-pursuit.mp3` | OpenGameArt · "Determined Pursuit (epic orchestra loop)"（opengameart.org/content/determined-pursuit-epic-orchestra-loop），108 秒可循环；急促弦乐、坚定圆号、密集鼓点，第 18 秒起全编制。响度约 −13 LUFS，比 lofi 响 10 dB，垫底音量用 0.09 左右 | 公有领域（作者声明，无需署名） | 激昂、鼓舞：执行力、坚持、拼搏类（为 EP15 选的，最终那期没用背景音乐） |
+| `shots-broiler-remix.mp3` | 主讲人自备：Imagine Dragons · "Shots (Broiler Remix) (Instrumental)"，192 秒；49.5 秒、138 秒处各有一次 drop。响度约 −10.7 LUFS，垫底音量用 0.068 左右 | **商业版权**，不是免版权曲，发布时平台可能识别 | 电子、激昂：EP16 |
 
 更多 CC0 候选（OpenGameArt 搜 lofi，按 CC0 过滤）：Chill Lofi Inspired（125 秒）、HoliznaCC0 的 Happy Lo-fi / Chill Beats 合集。FreePD 已于 2026 年停止服务。
 
